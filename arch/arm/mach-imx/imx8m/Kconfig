@@ -172,6 +172,16 @@ config TARGET_IMX8MM_DDR4_AB2
 	imply BOOTSTD_FULL
 	imply BOOTSTD_BOOTCOMMAND
 
+config TARGET_MYS_IOT_IMX8MM_DDR4_EVK
+	bool "MYiR MYS-8MMX DDR4 board"
+	select IMX8MM
+	select SUPPORT_SPL
+	select IMX8M_DDR4
+	select FSL_CAAM
+	select FSL_BLOB
+	select ARCH_MISC_INIT
+	select SPL_CRYPTO if SPL
+
 config TARGET_IMX8MM_ICORE_MX8MM
 	bool "Engicam i.Core MX8M Mini SOM"
 	select IMX8MM
@@ -582,6 +592,7 @@ source "board/emcraft/imx8mp_navqp/Kconfig"
 source "board/engicam/imx8mm/Kconfig"
 source "board/engicam/imx8mp/Kconfig"
 source "board/nxp/imx8mq_evk/Kconfig"
+source "board/myir/mys_iot_imx8mm/Kconfig"
 source "board/nxp/imx8mm_ab2/Kconfig"
 source "board/nxp/imx8mm_evk/Kconfig"
 source "board/nxp/imx8mn_evk/Kconfig"
