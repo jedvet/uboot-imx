@@ -16,11 +16,20 @@
 };
 
 &usdhc2 {
+	cd-gpios = <&gpio2 12 GPIO_ACTIVE_LOW>;
 	bootph-pre-ram;
+	status = "okay";
 };
 
 &usdhc3 {
+	bus-width = <8>;
+	non-removable;
 	bootph-pre-ram;
+	status = "okay";
+};
+
+&fec1 {
+	status = "disabled";
 };
 
 &i2c1 {
