@@ -1119,6 +1119,7 @@ dtb-$(CONFIG_ARCH_IMX8ULP) += \
 dtb-$(CONFIG_ARCH_IMX8M) += \
 	imx8mm-data-modul-edm-sbc.dtb \
 	imx8mm-ddr4-evk.dtb \
+	mys-iot-imx8mm-ddr4-evk.dtb \
 	imx8mm-ddr4-ab2.dtb \
 	imx8mm-evk.dtb \
 	imx8mm-ab2.dtb \
