@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0+
 
-obj-y += mys_iot_imx8mm.o
+obj-y += mys_imx8mm_v20.o
 
 ifdef CONFIG_SPL_BUILD
 obj-y += spl.o

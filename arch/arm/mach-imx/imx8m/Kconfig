@@ -120,7 +120,7 @@ config TARGET_IMX8MM_DDR4_EVK
 	select ARCH_MISC_INIT
 	select SPL_CRYPTO if SPL
 
-config TARGET_MYS_IOT_IMX8MM_DDR4_EVK
+config TARGET_MYS_IMX8MM_V20_DDR4
 	bool "MYiR MYS-8MMX V2.0 DDR4 board"
 	select IMX8MM
 	select SUPPORT_SPL
@@ -473,7 +473,7 @@ source "board/engicam/imx8mp/Kconfig"
 source "board/freescale/imx8mq_evk/Kconfig"
 source "board/freescale/imx8mm_ab2/Kconfig"
 source "board/freescale/imx8mm_evk/Kconfig"
-source "board/myir/mys_iot_imx8mm/Kconfig"
+source "board/myir/mys_imx8mm_v20/Kconfig"
 source "board/freescale/imx8mn_evk/Kconfig"
 source "board/freescale/imx8mp_evk/Kconfig"
 source "board/gateworks/venice/Kconfig"

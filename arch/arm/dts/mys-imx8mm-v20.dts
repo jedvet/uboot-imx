@@ -9,5 +9,5 @@
 
 / {
 	model = "MYiR MYS-8MMX V2.0 DDR4 board";
-	compatible = "myir,mys-iot-imx8mm-ddr4", "fsl,imx8mm";
+	compatible = "myir,mys-imx8mm-v20", "fsl,imx8mm";
 };

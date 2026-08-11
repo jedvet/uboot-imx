@@ -1,0 +1,12 @@
+if TARGET_MYS_IMX8MM_V20_DDR4
+
+config SYS_BOARD
+	default "mys_imx8mm_v20"
+
+config SYS_VENDOR
+	default "myir"
+
+config SYS_CONFIG_NAME
+	default "mys_imx8mm_v20"
+
+endif

@@ -6,8 +6,8 @@
  * Configuration for MYiR MYS-8MMX V2.0 (i.MX8MM DDR4)
  */
 
-#ifndef __MYS_IOT_IMX8MM_H
-#define __MYS_IOT_IMX8MM_H
+#ifndef __MYS_IMX8MM_V20_H
+#define __MYS_IMX8MM_V20_H
 
 #include <linux/sizes.h>
 #include <linux/stringify.h>
