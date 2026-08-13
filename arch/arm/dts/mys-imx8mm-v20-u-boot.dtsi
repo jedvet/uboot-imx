@@ -16,12 +16,6 @@
 #include "imx8mm-u-boot.dtsi"
 
 / {
-	wdt-reboot {
-		compatible = "wdt-reboot";
-		wdt = <&wdog1>;
-		bootph-pre-ram;
-	};
-
 	firmware {
 		optee {
 			compatible = "linaro,optee-tz";
@@ -68,18 +62,6 @@
 	bootph-pre-ram;
 };
 
-&pinctrl_pmic {
-	bootph-pre-ram;
-};
-
-&{/soc@0/bus@30800000/i2c@30a20000/pmic@4b} {
-	bootph-pre-ram;
-};
-
-&{/soc@0/bus@30800000/i2c@30a20000/pmic@4b/regulators} {
-	bootph-pre-ram;
-};
-
 &reg_usdhc2_vmmc {
 	u-boot,off-on-delay-us = <20000>;
 	bootph-pre-ram;
@@ -108,10 +90,6 @@
 };
 
 &usdhc3 {
-	bootph-pre-ram;
-};
-
-&wdog1 {
 	bootph-pre-ram;
 };
 
