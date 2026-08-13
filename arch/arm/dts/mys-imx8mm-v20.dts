@@ -226,8 +226,6 @@
 /* ============== Pin control ============== */
 
 &iomuxc {
-	pinctrl-names = "default";
-
 	pinctrl_i2c1: i2c1grp {
 		fsl,pins = <
 			MX8MM_IOMUXC_I2C1_SCL_I2C1_SCL			0x400001c3
