@@ -126,9 +126,69 @@
 	status = "okay";
 };
 
+/* ============== Ethernet: FEC1 + Motorcomm YT8531S @ MDIO addr 4 ==============
+ * The PHY reset (GPIO4_IO22 / SAI2_RXC) is INVERTED by Q41 (LBSS139LT1G): its
+ * gate is driven by the pad and its drain pulls the PHY's RESET_N low against
+ * R907, so a HIGH level holds the PHY in reset. Hence ACTIVE_HIGH below even
+ * though the PHY pin itself is RESET_N.
+ *
+ * fec_mxc handles this itself: fec_gpio_reset() asserts, waits
+ * phy-reset-duration, deasserts, then waits phy-reset-post-delay (both ms),
+ * before any MDIO access. The pad mux lives in pinctrl_fec1 and is applied by
+ * device_probe() -> pinctrl_select_state(dev, "default") *before* fec_probe()
+ * runs, so no board-file C code is needed for either step.
+ *
+ * Note the chip reports PHY id 0x4f51e91a (YT8531S). u-boot's motorcomm driver
+ * only matches 0x4f51e91b (plain YT8531) with a full 32-bit mask, so this binds
+ * the generic PHY driver. Link and aneg work; the Motorcomm-specific RGMII delay
+ * programming does not run. Kept as-is because the RGMII defaults are what Linux
+ * also uses here (our kernel DTS sets no motorcomm,* delay properties either).
+ */
+
+&fec1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_fec1>;
+	phy-mode = "rgmii-id";
+	phy-handle = <&ethphy0>;
+	phy-reset-gpios = <&gpio4 22 GPIO_ACTIVE_HIGH>;	/* HIGH: inverted by Q41 */
+	phy-reset-duration = <15>;			/* ms */
+	phy-reset-post-delay = <100>;			/* ms */
+	status = "okay";
+
+	mdio {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		ethphy0: ethernet-phy@4 {
+			compatible = "ethernet-phy-ieee802.3-c22";
+			reg = <4>;
+		};
+	};
+};
+
 /* ============== Pin control ============== */
 
 &iomuxc {
+	pinctrl_fec1: fec1grp {
+		fsl,pins = <
+			MX8MM_IOMUXC_ENET_MDC_ENET1_MDC			0x3
+			MX8MM_IOMUXC_ENET_MDIO_ENET1_MDIO		0x3
+			MX8MM_IOMUXC_ENET_TD3_ENET1_RGMII_TD3		0x1f
+			MX8MM_IOMUXC_ENET_TD2_ENET1_RGMII_TD2		0x1f
+			MX8MM_IOMUXC_ENET_TD1_ENET1_RGMII_TD1		0x1f
+			MX8MM_IOMUXC_ENET_TD0_ENET1_RGMII_TD0		0x1f
+			MX8MM_IOMUXC_ENET_RD3_ENET1_RGMII_RD3		0x91
+			MX8MM_IOMUXC_ENET_RD2_ENET1_RGMII_RD2		0x91
+			MX8MM_IOMUXC_ENET_RD1_ENET1_RGMII_RD1		0x91
+			MX8MM_IOMUXC_ENET_RD0_ENET1_RGMII_RD0		0x91
+			MX8MM_IOMUXC_ENET_TXC_ENET1_RGMII_TXC		0x1f
+			MX8MM_IOMUXC_ENET_RXC_ENET1_RGMII_RXC		0x91
+			MX8MM_IOMUXC_ENET_RX_CTL_ENET1_RGMII_RX_CTL	0x91
+			MX8MM_IOMUXC_ENET_TX_CTL_ENET1_RGMII_TX_CTL	0x1f
+			MX8MM_IOMUXC_SAI2_RXC_GPIO4_IO22		0x19	/* PHY reset */
+		>;
+	};
+
 	pinctrl_i2c1: i2c1grp {
 		fsl,pins = <
 			MX8MM_IOMUXC_I2C1_SCL_I2C1_SCL			0x400001c3

@@ -139,6 +139,23 @@ CONFIG_IMX_TMU=y
 CONFIG_OF_LIBFDT_OVERLAY=y
 CONFIG_IMX8M_BLK_CTRL=y
 CONFIG_IMX8M_DDR4=y
-# CONFIG_NET is not set
+# Ethernet: FEC1 + Motorcomm YT8531S at MDIO addr 4.
+# NET has to be stated explicitly either way -- DISTRO_DEFAULTS implies it.
+CONFIG_NET=y
+CONFIG_NETDEVICES=y
+CONFIG_DM_ETH=y
+CONFIG_FEC_MXC=y
+CONFIG_MII=y
+CONFIG_PHYLIB=y
+CONFIG_PHY_GIGE=y
+CONFIG_PHY_MOTORCOMM=y
+CONFIG_ETHPRIME="FEC"
+# No MAC in the OTP fuses on this board, so fall back to a random one rather
+# than refusing to bring the interface up.
+CONFIG_NET_RANDOM_ETHADDR=y
+CONFIG_CMD_NET=y
+CONFIG_CMD_PING=y
+CONFIG_CMD_DHCP=y
+CONFIG_CMD_MII=y
 # CONFIG_BOOTMETH_VBE is not set
 # CONFIG_EFI_LOADER is not set
