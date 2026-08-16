@@ -57,6 +57,23 @@
  * 80x22. Change with "setenv fbfont ..." or drop it from mmcargs for the
  * default. The fonts must also be built into the kernel -- see
  * meta-myir-imx/recipes-kernel/linux/files/mys-8mmx.cfg.
+ *
+ * fecmac: this board's OTP MAC fuses are blank, so the FEC driver otherwise
+ * generates a fresh random MAC on every boot ("Invalid MAC address:
+ * 00:00:00:00:00:00" / "Using random MAC address: ..."), which breaks DHCP
+ * leases and anything keyed on the address. fec.macaddr= is checked before both
+ * the device tree and the fuses (fec_main.c, "1) module parameter via kernel
+ * command line"), so a bootarg wins outright.
+ *
+ * 0x02 in the first octet marks a locally administered address, which is the
+ * correct choice when there is no assigned OUI -- it cannot collide with a real
+ * vendor. "4d 59" is "MY" in ASCII, with 01 as the board index.
+ *
+ * NOTE: this is a fixed address, so every board flashed with this image shares
+ * it. Change "fecmac" per board ("setenv fecmac ...; saveenv") if more than one
+ * is on the same network. The permanent fix is programming the OTP fuses; a
+ * middle option is deriving the low bytes from the SoC unique ID in
+ * efuse@30350000/unique-id@4, which u-boot can read.
  */
 #define CFG_EXTRA_ENV_SETTINGS		\
 	CFG_MFG_ENV_SETTINGS \
@@ -74,8 +91,10 @@
 	"mmcroot=/dev/mmcblk1p2 rootwait rw\0" \
 	"mmcautodetect=yes\0" \
 	"fbfont=TER16x32\0" \
+	"fecmac=0x02,0x00,0x00,0x4d,0x59,0x01\0" \
 	"mmcargs=setenv bootargs console=${console} root=${mmcroot}" \
-		" fbcon=font:${fbfont},logo-count:1\0 " \
+		" fbcon=font:${fbfont},logo-count:1" \
+		" fec.macaddr=${fecmac}\0 " \
 	"loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \
 	"loadfdt=fatload mmc ${mmcdev}:${mmcpart} ${fdt_addr_r} ${fdtfile}\0" \
 	"mmcboot=echo Booting from mmc ...; " \
