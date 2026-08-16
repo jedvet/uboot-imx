@@ -47,7 +47,17 @@
 	"emmc_dev=2\0"\
 	"sd_dev=1\0" \
 
-/* Initial environment variables */
+/*
+ * Initial environment variables
+ *
+ * fbfont: the LT8912 only accepts 480P/720P/1080P on its DSI side (datasheet
+ * 5.1), so the framebuffer is always a standard format downscaled to the
+ * 1024x600 LVDS panel. At the 720p input the kernel's default 8x16 font gives a
+ * 160x45 console, which is small on 7". SUN12x22 gives 106x32; TER16x32 gives
+ * 80x22. Change with "setenv fbfont ..." or drop it from mmcargs for the
+ * default. The fonts must also be built into the kernel -- see
+ * meta-myir-imx/recipes-kernel/linux/files/mys-8mmx.cfg.
+ */
 #define CFG_EXTRA_ENV_SETTINGS		\
 	CFG_MFG_ENV_SETTINGS \
 	BOOTENV \
@@ -63,7 +73,9 @@
 	"mmcpart=1\0" \
 	"mmcroot=/dev/mmcblk1p2 rootwait rw\0" \
 	"mmcautodetect=yes\0" \
-	"mmcargs=setenv bootargs console=${console} root=${mmcroot}\0 " \
+	"fbfont=TER16x32\0" \
+	"mmcargs=setenv bootargs console=${console} root=${mmcroot}" \
+		" fbcon=font:${fbfont},logo-count:1\0 " \
 	"loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \
 	"loadfdt=fatload mmc ${mmcdev}:${mmcpart} ${fdt_addr_r} ${fdtfile}\0" \
 	"mmcboot=echo Booting from mmc ...; " \
