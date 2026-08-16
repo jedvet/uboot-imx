@@ -74,6 +74,13 @@
  * is on the same network. The permanent fix is programming the OTP fuses; a
  * middle option is deriving the low bytes from the SoC unique ID in
  * efuse@30350000/unique-id@4, which u-boot can read.
+ *
+ * fbconsole: passing a second console= puts printk on the LVDS panel as well as
+ * the serial port. The kernel writes to every console= given; the LAST one becomes
+ * /dev/console, so serial stays primary for systemd's console-getty and for
+ * anything scripted. A login prompt on the panel does not depend on this -- that
+ * comes from getty@tty1 on fbcon, which systemd starts because tty1 exists.
+ * Remove fbconsole from mmcargs to go back to boot messages on serial only.
  */
 #define CFG_EXTRA_ENV_SETTINGS		\
 	CFG_MFG_ENV_SETTINGS \
@@ -82,6 +89,7 @@
 	"kernel_addr_r=" __stringify(CONFIG_SYS_LOAD_ADDR) "\0" \
 	"image=Image\0" \
 	"console=ttymxc1,115200\0" \
+	"fbconsole=tty1\0" \
 	"fdt_addr_r=0x43000000\0"			\
 	"fdt_addr=0x43000000\0"			\
 	"fdt_high=0xffffffffffffffff\0"		\
@@ -92,7 +100,8 @@
 	"mmcautodetect=yes\0" \
 	"fbfont=TER16x32\0" \
 	"fecmac=0x02,0x00,0x00,0x4d,0x59,0x01\0" \
-	"mmcargs=setenv bootargs console=${console} root=${mmcroot}" \
+	"mmcargs=setenv bootargs console=${fbconsole} console=${console}" \
+		" root=${mmcroot}" \
 		" fbcon=font:${fbfont},logo-count:1" \
 		" fec.macaddr=${fecmac}\0 " \
 	"loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \
