@@ -75,6 +75,26 @@
  * middle option is deriving the low bytes from the SoC unique ID in
  * efuse@30350000/unique-id@4, which u-boot can read.
  *
+ * regdom: the AP6256's firmware boots with the NVRAM's default country code, which
+ * is US-like. brcmfmac then builds its channel list from what firmware reports, so
+ * 2.4 GHz channels 12/13 come up "(disabled)" and the 5 GHz DFS rows carry no real
+ * power or CAC limits, even though the driver's own regdomain (brcmf_regdom,
+ * reported by "iw reg get" as country 99) allows 5150-5350 and 5470-5850.
+ *
+ * Setting a domain pushes the code into firmware via brcmfmac's reg_notifier,
+ * which finishes with brcmf_setup_wiphybands() to rebuild the channel list. This
+ * chip is BRCM_CC_4345_CHIP_ID, listed in brmcf_use_iso3166_ccode_fallback(), so
+ * with no platform country table the ISO-3166 code is passed straight through --
+ * no mapping table needed.
+ *
+ * Done as a bootarg rather than "iw reg set", which does not survive a reboot, and
+ * rather than wpa_supplicant's country=, which only applies once that daemon runs.
+ * cfg80211 is built as a module here, but modname.param= on the kernel command line
+ * is still applied when the module loads.
+ *
+ * This is a COMPLIANCE setting and must match where the board physically is.
+ * Change it with "setenv regdom XX; saveenv" -- do not carry PL to another region.
+ *
  * fbconsole: passing a second console= puts printk on the LVDS panel as well as
  * the serial port. The kernel writes to every console= given; the LAST one becomes
  * /dev/console, so serial stays primary for systemd's console-getty and for
@@ -100,10 +120,12 @@
 	"mmcautodetect=yes\0" \
 	"fbfont=TER16x32\0" \
 	"fecmac=0x02,0x00,0x00,0x4d,0x59,0x01\0" \
+	"regdom=PL\0" \
 	"mmcargs=setenv bootargs console=${fbconsole} console=${console}" \
 		" root=${mmcroot}" \
 		" fbcon=font:${fbfont},logo-count:1" \
-		" fec.macaddr=${fecmac}\0 " \
+		" fec.macaddr=${fecmac}" \
+		" cfg80211.ieee80211_regdom=${regdom}\0 " \
 	"loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \
 	"loadfdt=fatload mmc ${mmcdev}:${mmcpart} ${fdt_addr_r} ${fdtfile}\0" \
 	"mmcboot=echo Booting from mmc ...; " \
